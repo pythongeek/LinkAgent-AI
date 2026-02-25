@@ -1,9 +1,60 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { contentApi } from '../services/api';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { FileText, Calendar, BarChart3, ExternalLink } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { toast } from 'sonner';
+import { FileText, Calendar, BarChart3, Copy, Check } from 'lucide-react';
+
+interface Content {
+  id: string;
+  contentType: string;
+  status: string;
+  engagementPrediction?: number;
+  title?: string;
+  body: string;
+  content?: string;
+  createdAt: string;
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      toast.success('Content copied to clipboard');
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error('Failed to copy content');
+    }
+  };
+
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button variant="ghost" size="icon" onClick={handleCopy} aria-label="Copy to clipboard">
+            {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p>{copied ? 'Copied!' : 'Copy to clipboard'}</p>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
 
 export default function ContentHistory() {
   const { data: contents, isLoading } = useQuery({
@@ -21,18 +72,28 @@ export default function ContentHistory() {
       {isLoading ? (
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
-            <Card key={i} className="animate-pulse">
-              <CardContent className="h-24" />
+            <Card key={i}>
+              <CardContent className="p-6">
+                <div className="space-y-3">
+                  <div className="flex gap-2 mb-2">
+                    <Skeleton className="h-5 w-20" />
+                    <Skeleton className="h-5 w-20" />
+                  </div>
+                  <Skeleton className="h-6 w-3/4" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-2/3" />
+                </div>
+              </CardContent>
             </Card>
           ))}
         </div>
       ) : contents?.length > 0 ? (
         <div className="space-y-4">
-          {contents.map((content: any) => (
+          {contents.map((content: Content) => (
             <Card key={content.id}>
               <CardContent className="p-6">
                 <div className="flex items-start justify-between">
-                  <div className="flex-1">
+                  <div className="flex-1 pr-4">
                     <div className="flex items-center gap-2 mb-2">
                       <Badge variant="outline">{content.contentType}</Badge>
                       <Badge
@@ -61,9 +122,7 @@ export default function ContentHistory() {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="ghost" size="icon">
-                      <ExternalLink className="h-4 w-4" />
-                    </Button>
+                    <CopyButton text={content.body || content.content || ''} />
                   </div>
                 </div>
               </CardContent>
@@ -79,7 +138,7 @@ export default function ContentHistory() {
               Start creating content in the Content Studio
             </p>
             <Button asChild>
-              <a href="/content/studio">Create Content</a>
+              <Link to="/content/studio">Create Content</Link>
             </Button>
           </CardContent>
         </Card>

@@ -3,7 +3,39 @@ import { contentApi } from '../services/api';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { FileText, Calendar, BarChart3, ExternalLink } from 'lucide-react';
+import { FileText, Calendar, BarChart3, Copy, Check } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { toast } from 'sonner';
+import { useState } from 'react';
+
+function CopyButton({ contentBody }: { contentBody: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(contentBody).then(() => {
+      setCopied(true);
+      toast.success('Content copied to clipboard');
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleCopy}
+          aria-label="Copy content"
+          title="Copy content"
+        >
+          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>Copy content</TooltipContent>
+    </Tooltip>
+  );
+}
 
 export default function ContentHistory() {
   const { data: contents, isLoading } = useQuery({
@@ -61,9 +93,7 @@ export default function ContentHistory() {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="ghost" size="icon">
-                      <ExternalLink className="h-4 w-4" />
-                    </Button>
+                    <CopyButton contentBody={content.body} />
                   </div>
                 </div>
               </CardContent>

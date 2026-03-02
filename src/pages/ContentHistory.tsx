@@ -3,7 +3,10 @@ import { contentApi } from '../services/api';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { FileText, Calendar, BarChart3, ExternalLink } from 'lucide-react';
+import { FileText, Calendar, BarChart3, ExternalLink, Copy, Check } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { toast } from 'sonner';
+import { useState } from 'react';
 
 export default function ContentHistory() {
   const { data: contents, isLoading } = useQuery({
@@ -61,9 +64,15 @@ export default function ContentHistory() {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="ghost" size="icon">
-                      <ExternalLink className="h-4 w-4" />
-                    </Button>
+                    <CopyButton content={content.body} />
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button variant="ghost" size="icon" aria-label="Open externally">
+                          <ExternalLink className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>Open</TooltipContent>
+                    </Tooltip>
                   </div>
                 </div>
               </CardContent>
@@ -85,5 +94,28 @@ export default function ContentHistory() {
         </Card>
       )}
     </div>
+  );
+}
+
+function CopyButton({ content }: { content: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(content).then(() => {
+      setCopied(true);
+      toast.success('Copied to clipboard');
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="ghost" size="icon" onClick={handleCopy} aria-label={copied ? "Copied" : "Copy to clipboard"}>
+          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{copied ? "Copied!" : "Copy content"}</TooltipContent>
+    </Tooltip>
   );
 }

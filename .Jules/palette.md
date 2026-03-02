@@ -1,0 +1,3 @@
+## 2024-06-18 - Tooltip Context & Icon Accessibility
+**Learning:** In this design system (`src/components/ui/tooltip.tsx`), the `Tooltip` component automatically wraps its children in a `TooltipProvider`. This means you can use `<Tooltip>` directly without needing a global or parent-level `TooltipProvider`, unless specific delay durations are needed. Additionally, all icon-only `<Button size="icon">` components must be wrapped in `TooltipTrigger asChild` and require an `aria-label` attribute on the actual button element for screen readers.
+**Action:** When adding icon-only buttons in the future, always wrap them in a self-contained `<Tooltip>` structure and ensure the `Button` has an appropriate `aria-label`.

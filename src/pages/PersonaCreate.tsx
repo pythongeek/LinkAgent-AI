@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
 import { Loader2, Plus, X } from 'lucide-react';
 
@@ -156,21 +157,36 @@ export default function PersonaCreate() {
                     onChange={(e) => setNewExpertise(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddExpertise())}
                   />
-                  <Button type="button" onClick={handleAddExpertise} variant="outline">
-                    <Plus className="h-4 w-4" />
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button type="button" onClick={handleAddExpertise} variant="outline" aria-label="Add expertise">
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Add expertise</p>
+                    </TooltipContent>
+                  </Tooltip>
                 </div>
                 <div className="flex flex-wrap gap-2 mt-2">
                   {expertiseNodes.map((expertise) => (
                     <Badge key={expertise} variant="secondary" className="gap-1">
                       {expertise}
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveExpertise(expertise)}
-                        className="ml-1 hover:text-destructive"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveExpertise(expertise)}
+                            className="ml-1 hover:text-destructive"
+                            aria-label={`Remove ${expertise}`}
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Remove {expertise}</p>
+                        </TooltipContent>
+                      </Tooltip>
                     </Badge>
                   ))}
                 </div>

@@ -1,3 +1,4 @@
+import { Suspense, useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -25,8 +26,8 @@ import {
   Sun,
   Menu,
   Bell,
+  Loader2,
 } from 'lucide-react';
-import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
 const navigation = [
@@ -155,7 +156,15 @@ export default function DashboardLayout() {
 
         {/* Page Content */}
         <main className="p-4 sm:p-6 lg:p-8">
-          <Outlet />
+          {/* Bolt Optimization: Suspense boundary to provide a loading UI while fetching lazy-loaded chunks.
+              This guarantees a smooth UX while reducing initial bundle size. */}
+          <Suspense fallback={
+            <div className="flex h-[50vh] w-full items-center justify-center">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          }>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

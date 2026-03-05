@@ -1,0 +1,3 @@
+## 2024-05-18 - Tooltip + ARIA label for icon-only buttons
+**Learning:** Icon-only buttons MUST include an `aria-label` and be wrapped in a `Tooltip` component (using `asChild` on the trigger if wrapping a `Button`) to ensure accessibility. The `Tooltip` component automatically wraps its children in a provider, allowing direct use of `<Tooltip>`, `<TooltipTrigger>`, and `<TooltipContent>` without an explicit `TooltipProvider`.
+**Action:** Always wrap icon-only buttons with `<Tooltip>` containing a `<TooltipContent>` and add `aria-label` to the button for both visual and screen-reader accessibility.

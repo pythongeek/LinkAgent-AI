@@ -39,14 +39,13 @@ export class ProfileAuditor {
    */
   async audit(profile: any, industry: string, focusAreas?: string[]): Promise<ProfileAuditResult> {
     try {
-      // Analyze headline
-      const headlineAnalysis = await this.analyzeHeadline(profile.headline, industry);
-
-      // Analyze About section
-      const aboutAnalysis = await this.analyzeAbout(profile.about, industry);
-
-      // Analyze banner
-      const bannerAnalysis = await this.analyzeBanner(profile.bannerUrl);
+      // Analyze headline, about section, and banner concurrently
+      // ⚡ Bolt: Using Promise.all here reduces total latency by running independent LLM calls in parallel
+      const [headlineAnalysis, aboutAnalysis, bannerAnalysis] = await Promise.all([
+        this.analyzeHeadline(profile.headline, industry),
+        this.analyzeAbout(profile.about, industry),
+        this.analyzeBanner(profile.bannerUrl),
+      ]);
 
       // Calculate scores
       const seoScore = this.calculateSEOScore(profile, industry);

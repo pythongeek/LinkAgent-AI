@@ -1,0 +1,3 @@
+## 2024-03-05 - [Parallelizing LLM Analysis in ProfileAuditor]
+**Learning:** The `ProfileAuditor` service (`backend/src/services/profileAuditor.ts`) previously ran three separate LLM analysis methods sequentially (`analyzeHeadline`, `analyzeAbout`, `analyzeBanner`), causing a significant performance bottleneck due to stacked API latency (6-15s total).
+**Action:** When working with LLM integrations in this codebase, always look for opportunities to group independent API requests (e.g., using `Promise.all()`) to run them concurrently, drastically reducing the overall latency to the duration of the slowest single request.

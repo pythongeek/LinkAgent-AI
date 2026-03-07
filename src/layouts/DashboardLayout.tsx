@@ -1,6 +1,7 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -155,7 +156,9 @@ export default function DashboardLayout() {
 
         {/* Page Content */}
         <main className="p-4 sm:p-6 lg:p-8">
-          <Outlet />
+          <Suspense fallback={<div className="flex items-center justify-center h-[calc(100vh-4rem)]">Loading...</div>}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

@@ -1,0 +1,3 @@
+## 2024-05-17 - Parallelizing LLM Agents in ProfileAuditor
+**Learning:** `ProfileAuditor` executes multiple expensive LLM calls (`analyzeHeadline`, `analyzeAbout`, `identifyGaps`, etc.) during its `audit()` method. Originally, these calls were `await`ed sequentially, creating a massive latency bottleneck (sum of all response times).
+**Action:** Always inspect orchestrator methods in this codebase (like `ContentGenerationService` or `ProfileAuditor`) for sequential `await`s of independent tasks. Use `Promise.all()` to parallelize non-dependent operations to improve total response time to the duration of the single slowest operation.

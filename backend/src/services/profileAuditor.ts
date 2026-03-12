@@ -39,31 +39,32 @@ export class ProfileAuditor {
    */
   async audit(profile: any, industry: string, focusAreas?: string[]): Promise<ProfileAuditResult> {
     try {
-      // Analyze headline
-      const headlineAnalysis = await this.analyzeHeadline(profile.headline, industry);
-
-      // Analyze About section
-      const aboutAnalysis = await this.analyzeAbout(profile.about, industry);
-
-      // Analyze banner
-      const bannerAnalysis = await this.analyzeBanner(profile.bannerUrl);
+      // ⚡ Bolt: Execute independent LLM analyses concurrently to reduce overall latency.
+      // Expected impact: Reduces total API wait time from O(N) sequential calls to O(max(calls)).
+      const [
+        headlineAnalysis,
+        aboutAnalysis,
+        bannerAnalysis,
+        topCreators,
+        industryTrends,
+      ] = await Promise.all([
+        this.analyzeHeadline(profile.headline, industry),
+        this.analyzeAbout(profile.about, industry),
+        this.analyzeBanner(profile.bannerUrl),
+        this.getTopCreators(industry),
+        this.getIndustryTrends(industry),
+      ]);
 
       // Calculate scores
       const seoScore = this.calculateSEOScore(profile, industry);
       const brandScore = this.calculateBrandScore(headlineAnalysis, aboutAnalysis);
       const overallScore = Math.round((seoScore + brandScore + headlineAnalysis.score + aboutAnalysis.score + bannerAnalysis.score) / 5);
 
-      // Identify gaps
+      // Identify gaps (depends on profile state, independent of above LLM calls but needs to wait)
       const gaps = await this.identifyGaps(profile, industry, focusAreas);
 
-      // Generate suggestions
+      // Generate suggestions (depends on headline and about analysis results)
       const suggestions = await this.generateSuggestions(profile, headlineAnalysis, aboutAnalysis, industry);
-
-      // Get top creators in industry
-      const topCreators = await this.getTopCreators(industry);
-
-      // Get industry trends
-      const industryTrends = await this.getIndustryTrends(industry);
 
       return {
         overallScore,

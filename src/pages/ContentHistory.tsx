@@ -1,9 +1,49 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { contentApi } from '../services/api';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { FileText, Calendar, BarChart3, ExternalLink } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { FileText, Calendar, BarChart3, ExternalLink, Copy, Check } from 'lucide-react';
+import { toast } from 'sonner';
+
+interface ContentItem {
+  id: string;
+  contentType: string;
+  status: string;
+  engagementPrediction?: number;
+  title?: string;
+  body: string;
+  createdAt: string;
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      toast.success('Copied to clipboard');
+      setTimeout(() => setCopied(false), 2000);
+    }).catch(() => {
+      toast.error('Failed to copy');
+    });
+  };
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="ghost" size="icon" onClick={handleCopy} aria-label="Copy content">
+          {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>
+        <p>Copy content</p>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
 
 export default function ContentHistory() {
   const { data: contents, isLoading } = useQuery({
@@ -28,7 +68,7 @@ export default function ContentHistory() {
         </div>
       ) : contents?.length > 0 ? (
         <div className="space-y-4">
-          {contents.map((content: any) => (
+          {contents.map((content: ContentItem) => (
             <Card key={content.id}>
               <CardContent className="p-6">
                 <div className="flex items-start justify-between">
@@ -61,9 +101,17 @@ export default function ContentHistory() {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="ghost" size="icon">
-                      <ExternalLink className="h-4 w-4" />
-                    </Button>
+                    <CopyButton text={content.body} />
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button variant="ghost" size="icon" aria-label="Open externally">
+                          <ExternalLink className="h-4 w-4" />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Open externally</p>
+                      </TooltipContent>
+                    </Tooltip>
                   </div>
                 </div>
               </CardContent>

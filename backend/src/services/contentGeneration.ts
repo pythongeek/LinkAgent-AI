@@ -80,19 +80,19 @@ export class ContentGenerationService {
       // Phase 1: Research & Trend Analysis (Parallel)
       logger.info(`[Phase 1] Research & Trend Analysis for: ${topic}`);
       
-      const [researchData, trendData, competitiveAnalysis] = await Promise.all([
+      // ⚡ Bolt: Removed unused trendAgent call to save LLM request latency
+      const [researchData, competitiveAnalysis] = await Promise.all([
         this.researchAgent(topic, researchDepth),
-        this.trendAgent(topic),
         this.competitorAnalysisAgent(topic),
       ]);
 
-      // Phase 2: SEO & Keywords
-      logger.info(`[Phase 2] SEO Optimization`);
-      const seoData = await this.seoAgent(topic, keywords || [], researchData);
-
-      // Phase 3: Hook Generation (Multiple hooks for A/B testing)
-      logger.info(`[Phase 3] Hook Generation`);
-      const hookSuggestions = await this.hookAgent(topic, researchData, persona);
+      // Phase 2 & 3: SEO & Hook Generation (Parallel)
+      logger.info(`[Phase 2 & 3] SEO & Hook Generation`);
+      // ⚡ Bolt: Parallelized independent SEO and Hook agents to reduce total latency
+      const [seoData, hookSuggestions] = await Promise.all([
+        this.seoAgent(topic, keywords || [], researchData),
+        this.hookAgent(topic, researchData, persona),
+      ]);
 
       // Phase 4: Content Writing with best hook
       logger.info(`[Phase 4] Content Writing`);
@@ -115,19 +115,14 @@ export class ContentGenerationService {
       logger.info(`[Phase 6] Fact Checking`);
       const verified = await this.factCheckAgent(edited, researchData.sources);
 
-      // Phase 7: Visual Content
-      let imagePrompts: string[] = [];
-      if (includeImages) {
-        logger.info(`[Phase 7] Visual Content Generation`);
-        imagePrompts = await this.visualAgent(topic, verified.content, persona);
-      }
-
-      // Phase 8: Timing Optimization
-      logger.info(`[Phase 8] Timing Optimization`);
-      const bestPostingTime = await this.timingAgent(targetAudience);
-
-      // Phase 9: Final Engagement Prediction
-      const engagementData = await this.engagementPredictorAgent(verified.content, contentType, hookSuggestions);
+      // Phase 7, 8 & 9: Visual, Timing & Engagement Prediction (Parallel)
+      logger.info(`[Phase 7, 8 & 9] Visual, Timing & Engagement Prediction`);
+      // ⚡ Bolt: Parallelized independent Visual, Timing, and Engagement agents to reduce latency
+      const [imagePrompts, bestPostingTime, engagementData] = await Promise.all([
+        includeImages ? this.visualAgent(topic, verified.content, persona) : Promise.resolve([]),
+        this.timingAgent(targetAudience),
+        this.engagementPredictorAgent(verified.content, contentType, hookSuggestions),
+      ]);
 
       return {
         title: verified.title,

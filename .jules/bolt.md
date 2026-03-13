@@ -1,0 +1,3 @@
+## 2025-02-14 - Multi-Agent LLM Orchestration Optimization
+**Learning:** In a multi-agent generation pipeline (`ContentGenerationService`), certain agents (e.g., `trendAgent`) may generate data that is never consumed downstream, resulting in wasted latency and API costs. Additionally, independent sequential LLM tasks (like SEO optimization vs Hook generation, or Visual/Timing/Engagement prediction) often have no direct data dependencies on each other.
+**Action:** Always map the data dependency graph of LLM calls in a pipeline. Remove unused agent calls entirely, and use `Promise.all()` to parallelize any agents that only depend on common upstream outputs. This drastically reduces total end-to-end latency for the user.

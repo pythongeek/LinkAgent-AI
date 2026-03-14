@@ -1,0 +1,3 @@
+## 2025-03-14 - Parallelize LLM API calls in ProfileAuditor
+**Learning:** Sequential calls to LLM services (like `GoogleGenerativeAI` in `profileAuditor.ts`) severely bottleneck application performance. This architecture introduces a sum-of-latency problem for large, independent prompt executions (e.g. `analyzeHeadline`, `analyzeAbout`, `analyzeBanner`, etc.), vastly increasing total response time.
+**Action:** When performing independent prompt executions or API requests across an array of operations within a service layer, always group them and execute concurrently via `Promise.all()` to limit the total latency to the single longest operation.

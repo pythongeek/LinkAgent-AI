@@ -1,0 +1,3 @@
+## 2024-03-19 - Concurrent LLM executions
+**Learning:** The `ProfileAuditor` service in `backend/src/services/profileAuditor.ts` was executing 6 independent generative AI requests sequentially using `await`, leading to a significant performance bottleneck because each task waited for the previous one to complete. This is a common anti-pattern when multiple independent I/O bound or network tasks are required for a single request.
+**Action:** When multiple independent generative AI tasks or database queries exist in a single method, always evaluate if their results depend on each other. If they don't, wrap them in `Promise.all()` to execute them concurrently, reducing total execution time to the duration of the slowest single request rather than the sum of all requests.

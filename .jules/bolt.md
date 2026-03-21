@@ -1,0 +1,3 @@
+## 2025-03-05 - Concurrent LLM Execution in ProfileAuditor
+**Learning:** Independent asynchronous tasks, specifically expensive operations like external LLM API calls in services such as `ProfileAuditor`, were being executed sequentially. This caused cumulative latency, making the overall execution time the sum of all individual call times.
+**Action:** When implementing or refactoring services with multiple independent API or LLM calls, always utilize `Promise.all()` to execute them concurrently, drastically reducing overall latency. Ensure that any tasks depending on the results of others remain sequential.

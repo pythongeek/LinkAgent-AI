@@ -38,13 +38,13 @@ export class CompetitorAnalyzer {
         .sort((a, b) => b.likes + b.comments - (a.likes + a.comments))
         .slice(0, 10);
 
-      // Analyze content patterns
-      const contentPatterns = await this.analyzeContentPatterns(posts);
+      // Execute independent initial analyses concurrently
+      const [contentPatterns, gaps] = await Promise.all([
+        this.analyzeContentPatterns(posts),
+        this.identifyGaps(posts, topic)
+      ]);
 
-      // Identify gaps
-      const gaps = await this.identifyGaps(posts, topic);
-
-      // Find opportunities
+      // Find opportunities (dependent on gaps)
       const opportunities = await this.findOpportunities(posts, topic, gaps);
 
       return {

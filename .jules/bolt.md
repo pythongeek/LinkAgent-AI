@@ -1,0 +1,3 @@
+## 2024-03-30 - Identify Independent API Calls for Concurrency
+**Learning:** Found sequential independent LLM requests (`genAI.getGenerativeModel().generateContent`) in `backend/src/services/competitorAnalyzer.ts` (`analyzeContentPatterns` and `identifyGaps`). Since they don't depend on each other, awaiting them sequentially significantly increases execution latency.
+**Action:** Always check `await` statements in backend service methods to identify opportunities for parallelization using `Promise.all()`, especially for high-latency external API calls like LLM generation. Ensure dependent calls (like `findOpportunities` depending on `gaps`) remain sequential.

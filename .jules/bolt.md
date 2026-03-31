@@ -1,0 +1,3 @@
+## 2026-03-31 - Parallelizing Independent LLM/AI Tasks in Services
+**Learning:** This codebase relies heavily on LLM/AI generation tasks inside `services` like `ProfileAuditor` and `ImageGenerationService`. These operations are typically I/O bound and executed sequentially via `await` inside loops or sequentially in blocks, leading to massive total latency bounds (O(N)).
+**Action:** Always identify independent generation tasks inside a single request scope (e.g., auditing multiple sections of a profile, generating images for an array of slides) and use `Promise.all()` to execute them concurrently, reducing total wait time to O(1) latency in regards to network/API calls.

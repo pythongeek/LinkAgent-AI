@@ -129,17 +129,17 @@ export class ImageGenerationService {
     style: string = 'professional'
   ): Promise<string[]> {
     try {
-      const images: string[] = [];
+      const generateSlideImage = async (slide: { headline: string; content: string }, index: number) => {
+        const prompt = `LinkedIn carousel slide ${index + 1} about ${topic}: ${slide.headline}. ${slide.content}. Clean, professional design with icons.`;
+        return await this.generateWithPollinations(prompt, style, 1, '1:1');
+      };
 
-      for (let i = 0; i < slides.length; i++) {
-        const slide = slides[i];
-        const prompt = `LinkedIn carousel slide ${i + 1} about ${topic}: ${slide.headline}. ${slide.content}. Clean, professional design with icons.`;
-        
-        const slideImages = await this.generateWithPollinations(prompt, style, 1, '1:1');
-        images.push(...slideImages);
-      }
+      // Generate all slide images concurrently
+      const slideImageArrays = await Promise.all(
+        slides.map((slide, index) => generateSlideImage(slide, index))
+      );
 
-      return images;
+      return slideImageArrays.flat();
     } catch (error) {
       logger.error('Carousel generation error:', error);
       return [];

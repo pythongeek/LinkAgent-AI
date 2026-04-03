@@ -1,0 +1,3 @@
+## 2025-04-03 - N+1 Issue in Async Monitor Jobs
+**Learning:** Found a severe performance bottleneck inside asynchronous monitor tasks (`TrendMonitorService`) that iterated over users and topics sequentially in nested loops, making external API requests sequentially and committing to the database individually. In a task meant to run at a large scale, an `O(N)` loop resolving an async database operation can severely impact latency.
+**Action:** When working on batch updates or async loops, always extract the single inserts out to a `createMany()` call, and run API requests in parallel using `Promise.all()`.

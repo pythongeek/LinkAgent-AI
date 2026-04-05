@@ -1,0 +1,3 @@
+## 2024-04-05 - Accessible Tooltips for Icon-only Buttons
+**Learning:** Icon-only buttons without accessible labels fail screen reader testing. Furthermore, directly using them without Tooltips reduces usability. When wrapping Buttons (especially icon-only ones) with Tooltips, it's critical to use the `asChild` prop on the `TooltipTrigger` when wrapping existing `<Button>` elements to ensure semantic HTML, preserve layout, and prevent breaking flex/grid layouts.
+**Action:** Always wrap icon-only buttons with `<Tooltip>` components, apply `asChild` on the `TooltipTrigger`, and ensure the underlying `<Button>` has an appropriate `aria-label`.

@@ -34,20 +34,26 @@ export class TrendMonitorService {
         select: { id: true },
       });
 
+      // ⚡ Bolt: Batch database inserts to resolve N+1 queries
+      const alertsToCreate = [];
+
       for (const user of users) {
         // Check if any trending topics match user's interests
         // (In a real implementation, you'd check against user's interests)
         for (const trend of trending.slice(0, 5)) {
-          // Create alert for trending topic
-          await this.prisma.topicAlert.create({
-            data: {
-              userId: user.id,
-              topic: trend.title,
-              alertType: 'trending_topic',
-              message: `Trending: "${trend.title}" - Consider creating content about this topic.`,
-            },
+          alertsToCreate.push({
+            userId: user.id,
+            topic: trend.title,
+            alertType: 'trending_topic',
+            message: `Trending: "${trend.title}" - Consider creating content about this topic.`,
           });
         }
+      }
+
+      if (alertsToCreate.length > 0) {
+        await this.prisma.topicAlert.createMany({
+          data: alertsToCreate,
+        });
       }
 
       logger.info('[Trend Monitor] Trend check completed');
@@ -63,20 +69,28 @@ export class TrendMonitorService {
     try {
       const analyzer = new TrendAnalyzer();
 
-      for (const topic of topics) {
+      // ⚡ Bolt: Parallelize API calls using Promise.all
+      const scorePromises = topics.map(async (topic) => {
         const score = await analyzer.calculateOpportunityScore(topic);
+        return { topic, score: score.score };
+      });
 
-        // If score is high, create alert
-        if (score.score >= 70) {
-          await this.prisma.topicAlert.create({
-            data: {
-              userId,
-              topic,
-              alertType: 'opportunity',
-              message: `High opportunity score (${score.score}/100) for "${topic}". Great time to create content!`,
-            },
-          });
-        }
+      const scores = await Promise.all(scorePromises);
+
+      // ⚡ Bolt: Batch database inserts to resolve N+1 queries
+      const alertsToCreate = scores
+        .filter(s => s.score >= 70)
+        .map(s => ({
+          userId,
+          topic: s.topic,
+          alertType: 'opportunity',
+          message: `High opportunity score (${s.score}/100) for "${s.topic}". Great time to create content!`,
+        }));
+
+      if (alertsToCreate.length > 0) {
+        await this.prisma.topicAlert.createMany({
+          data: alertsToCreate,
+        });
       }
     } catch (error) {
       logger.error('Monitor user topics error:', error);

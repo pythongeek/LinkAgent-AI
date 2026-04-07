@@ -1,0 +1,3 @@
+## 2025-05-18 - Batch Database Inserts & Parallelize API Calls
+**Learning:** This codebase had a pattern of sequential database inserts inside loops (O(N*M) time complexity) inside `trendMonitor.ts` and sequential API operations (`calculateOpportunityScore`).
+**Action:** Always batch multiple DB creates using Prisma's `createMany()` after collecting the data in an array to reduce N+1 query operations to O(1) DB calls. In addition, when executing independent API calls across arrays, utilize `Promise.all()` to parallelize these requests and dramatically cut down the function's overall execution time.

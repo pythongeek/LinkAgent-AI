@@ -1,0 +1,3 @@
+## 2024-04-11 - Promise.all for independent backend tasks
+**Learning:** Backend services like `ProfileAuditor` often have multiple independent LLM or external API calls (e.g. `analyzeHeadline`, `analyzeAbout`, `identifyGaps`). Running them sequentially is an anti-pattern that creates significant performance bottlenecks and N+1 latency behaviors.
+**Action:** Always group independent asynchronous tasks into a `Promise.all` block. This shifts the total execution time from O(N) (sum of all latencies) to O(1) (bound by the single slowest task). Only `await` sequentially when there is a strict data dependency.

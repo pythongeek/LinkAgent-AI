@@ -1,0 +1,3 @@
+## 2025-02-26 - Backend Services Latency Optimization
+**Learning:** Sequential `await` calls for independent I/O tasks (such as LLM prompts, image fetches, and trend queries in `ProfileAuditor` and `ProfileWatchdogService`) introduce significant artificial latency. These tasks do not depend on each other and can be executed concurrently.
+**Action:** Always inspect groups of `await` statements in backend services for dependencies. If independent (e.g., retrieving independent pieces of profile data or metrics), aggregate them using `Promise.all` to reduce total execution time to the duration of the longest single request rather than the sum of all requests.

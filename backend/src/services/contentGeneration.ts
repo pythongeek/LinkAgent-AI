@@ -86,13 +86,12 @@ export class ContentGenerationService {
         this.competitorAnalysisAgent(topic),
       ]);
 
-      // Phase 2: SEO & Keywords
-      logger.info(`[Phase 2] SEO Optimization`);
-      const seoData = await this.seoAgent(topic, keywords || [], researchData);
-
-      // Phase 3: Hook Generation (Multiple hooks for A/B testing)
-      logger.info(`[Phase 3] Hook Generation`);
-      const hookSuggestions = await this.hookAgent(topic, researchData, persona);
+      // Phase 2 & 3: SEO & Hook Generation (Parallel)
+      logger.info(`[Phase 2 & 3] SEO Optimization & Hook Generation`);
+      const [seoData, hookSuggestions] = await Promise.all([
+        this.seoAgent(topic, keywords || [], researchData),
+        this.hookAgent(topic, researchData, persona)
+      ]);
 
       // Phase 4: Content Writing with best hook
       logger.info(`[Phase 4] Content Writing`);
@@ -115,19 +114,18 @@ export class ContentGenerationService {
       logger.info(`[Phase 6] Fact Checking`);
       const verified = await this.factCheckAgent(edited, researchData.sources);
 
-      // Phase 7: Visual Content
-      let imagePrompts: string[] = [];
+      // Phase 7, 8, 9: Visual Content, Timing Optimization, Engagement Prediction (Parallel)
+      logger.info(`[Phase 7, 8, 9] Visual Content, Timing, and Engagement Prediction`);
+      let imagePromptsPromise: Promise<string[]> = Promise.resolve([]);
       if (includeImages) {
-        logger.info(`[Phase 7] Visual Content Generation`);
-        imagePrompts = await this.visualAgent(topic, verified.content, persona);
+        imagePromptsPromise = this.visualAgent(topic, verified.content, persona);
       }
 
-      // Phase 8: Timing Optimization
-      logger.info(`[Phase 8] Timing Optimization`);
-      const bestPostingTime = await this.timingAgent(targetAudience);
-
-      // Phase 9: Final Engagement Prediction
-      const engagementData = await this.engagementPredictorAgent(verified.content, contentType, hookSuggestions);
+      const [imagePrompts, bestPostingTime, engagementData] = await Promise.all([
+        imagePromptsPromise,
+        this.timingAgent(targetAudience),
+        this.engagementPredictorAgent(verified.content, contentType, hookSuggestions)
+      ]);
 
       return {
         title: verified.title,

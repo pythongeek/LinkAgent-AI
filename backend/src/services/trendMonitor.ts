@@ -34,20 +34,26 @@ export class TrendMonitorService {
         select: { id: true },
       });
 
+      // Batch DB inserts to solve N+1 DB query performance bottleneck
+      const topicAlerts = [];
       for (const user of users) {
         // Check if any trending topics match user's interests
         // (In a real implementation, you'd check against user's interests)
         for (const trend of trending.slice(0, 5)) {
-          // Create alert for trending topic
-          await this.prisma.topicAlert.create({
-            data: {
-              userId: user.id,
-              topic: trend.title,
-              alertType: 'trending_topic',
-              message: `Trending: "${trend.title}" - Consider creating content about this topic.`,
-            },
+          // Add alert to batch instead of sequentially inserting
+          topicAlerts.push({
+            userId: user.id,
+            topic: trend.title,
+            alertType: 'trending_topic',
+            message: `Trending: "${trend.title}" - Consider creating content about this topic.`,
           });
         }
+      }
+
+      if (topicAlerts.length > 0) {
+        await this.prisma.topicAlert.createMany({
+          data: topicAlerts,
+        });
       }
 
       logger.info('[Trend Monitor] Trend check completed');
@@ -63,20 +69,28 @@ export class TrendMonitorService {
     try {
       const analyzer = new TrendAnalyzer();
 
-      for (const topic of topics) {
-        const score = await analyzer.calculateOpportunityScore(topic);
+      // Parallelize API calls using Promise.all
+      const scorePromises = topics.map(topic =>
+        analyzer.calculateOpportunityScore(topic)
+          .then(score => ({ topic, score }))
+      );
 
-        // If score is high, create alert
-        if (score.score >= 70) {
-          await this.prisma.topicAlert.create({
-            data: {
-              userId,
-              topic,
-              alertType: 'opportunity',
-              message: `High opportunity score (${score.score}/100) for "${topic}". Great time to create content!`,
-            },
-          });
-        }
+      const scores = await Promise.all(scorePromises);
+
+      // Batch DB inserts for high opportunity scores
+      const alertsToCreate = scores
+        .filter(s => s.score.score >= 70)
+        .map(s => ({
+          userId,
+          topic: s.topic,
+          alertType: 'opportunity',
+          message: `High opportunity score (${s.score.score}/100) for "${s.topic}". Great time to create content!`,
+        }));
+
+      if (alertsToCreate.length > 0) {
+        await this.prisma.topicAlert.createMany({
+          data: alertsToCreate,
+        });
       }
     } catch (error) {
       logger.error('Monitor user topics error:', error);

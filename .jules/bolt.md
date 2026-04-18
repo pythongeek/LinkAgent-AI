@@ -1,0 +1,3 @@
+## 2025-04-18 - Batch DB Inserts and Parallelize API Calls in TrendMonitorService
+**Learning:** Sequential DB inserts in nested loops (`create`) and sequential API requests (`await` inside loops) are a major performance bottleneck for background services processing multiple users/topics.
+**Action:** Always aggregate records into an array and use `prisma.<model>.createMany()` outside of loops for bulk inserts. Use `Promise.all()` to parallelize independent asynchronous requests like API calls or analysis scoring.

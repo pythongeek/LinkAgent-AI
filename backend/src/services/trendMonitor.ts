@@ -34,20 +34,27 @@ export class TrendMonitorService {
         select: { id: true },
       });
 
+      // ⚡ Bolt Optimization: Resolved N+1 query problem by aggregating
+      // the data in a loop and using createMany() outside the loop.
+      const alertsData = [];
+
       for (const user of users) {
         // Check if any trending topics match user's interests
         // (In a real implementation, you'd check against user's interests)
         for (const trend of trending.slice(0, 5)) {
-          // Create alert for trending topic
-          await this.prisma.topicAlert.create({
-            data: {
-              userId: user.id,
-              topic: trend.title,
-              alertType: 'trending_topic',
-              message: `Trending: "${trend.title}" - Consider creating content about this topic.`,
-            },
+          alertsData.push({
+            userId: user.id,
+            topic: trend.title,
+            alertType: 'trending_topic',
+            message: `Trending: "${trend.title}" - Consider creating content about this topic.`,
           });
         }
+      }
+
+      if (alertsData.length > 0) {
+        await this.prisma.topicAlert.createMany({
+          data: alertsData,
+        });
       }
 
       logger.info('[Trend Monitor] Trend check completed');
@@ -63,20 +70,33 @@ export class TrendMonitorService {
     try {
       const analyzer = new TrendAnalyzer();
 
-      for (const topic of topics) {
-        const score = await analyzer.calculateOpportunityScore(topic);
+      // ⚡ Bolt Optimization: Use Promise.all to fetch opportunity scores concurrently
+      // and replaced sequential prisma.topicAlert.create() with createMany()
+      const scores = await Promise.all(
+        topics.map((topic) => analyzer.calculateOpportunityScore(topic))
+      );
+
+      const alertsData = [];
+
+      for (let i = 0; i < topics.length; i++) {
+        const topic = topics[i];
+        const score = scores[i];
 
         // If score is high, create alert
         if (score.score >= 70) {
-          await this.prisma.topicAlert.create({
-            data: {
-              userId,
-              topic,
-              alertType: 'opportunity',
-              message: `High opportunity score (${score.score}/100) for "${topic}". Great time to create content!`,
-            },
+          alertsData.push({
+            userId,
+            topic,
+            alertType: 'opportunity',
+            message: `High opportunity score (${score.score}/100) for "${topic}". Great time to create content!`,
           });
         }
+      }
+
+      if (alertsData.length > 0) {
+        await this.prisma.topicAlert.createMany({
+          data: alertsData,
+        });
       }
     } catch (error) {
       logger.error('Monitor user topics error:', error);

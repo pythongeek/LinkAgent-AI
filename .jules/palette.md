@@ -1,0 +1,3 @@
+## 2024-05-18 - Added Tooltip and aria-label to icon-only buttons
+**Learning:** Found several icon-only buttons without `aria-label` or tooltips in `ContentHistory.tsx` and `DashboardLayout.tsx`. Users with screen readers would have trouble understanding their purpose, and sighted users might miss the context. Adding an aria-label and wrapping it in a Tooltip improves accessibility and UX. Also, icon-only buttons must be wrapped in a `Tooltip` component (using `asChild` on the trigger if wrapping a `Button`) to ensure accessibility and prevent breaking flex/grid layouts, based on memory.
+**Action:** Always add `aria-label` and `Tooltip` to icon-only buttons.

@@ -86,13 +86,12 @@ export class ContentGenerationService {
         this.competitorAnalysisAgent(topic),
       ]);
 
-      // Phase 2: SEO & Keywords
-      logger.info(`[Phase 2] SEO Optimization`);
-      const seoData = await this.seoAgent(topic, keywords || [], researchData);
-
-      // Phase 3: Hook Generation (Multiple hooks for A/B testing)
-      logger.info(`[Phase 3] Hook Generation`);
-      const hookSuggestions = await this.hookAgent(topic, researchData, persona);
+      // Phase 2 & 3: SEO Optimization & Hook Generation (Parallel)
+      logger.info(`[Phase 2 & 3] SEO Optimization & Hook Generation`);
+      const [seoData, hookSuggestions] = await Promise.all([
+        this.seoAgent(topic, keywords || [], researchData),
+        this.hookAgent(topic, researchData, persona),
+      ]);
 
       // Phase 4: Content Writing with best hook
       logger.info(`[Phase 4] Content Writing`);

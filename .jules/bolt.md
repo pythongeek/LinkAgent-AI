@@ -1,0 +1,3 @@
+## 2024-05-24 - N+1 query and sequential awaits bottleneck in nested loops
+**Learning:** Database inserts inside nested loops create a serious N+1 bottleneck (O(N*M)). Additionally, making sequential external API/computation calls within loops (e.g. TrendAnalyzer) increases total latency linearly. In Prisma and Node.js, these can be optimized by batching inserts with createMany and parallelizing promises with Promise.all.
+**Action:** Always collect data in arrays and use createMany for bulk database operations, and use Promise.all for independent asynchronous operations.

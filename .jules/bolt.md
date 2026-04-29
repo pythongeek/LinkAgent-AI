@@ -1,0 +1,3 @@
+## 2026-04-29 - Parallelize independent async backend operations
+**Learning:** In the `ProfileWatchdogService`, independent `checkOutdatedContent`, `checkIndustryTrends`, and `compareWithTopCreators` calls are executing sequentially during a user audit. This dramatically increases total execution latency. In `TrendMonitorService`, the `calculateOpportunityScore` inside a `for` loop also blocks the next iteration, making it slow for multiple topics.
+**Action:** When handling independent asynchronous tasks (like LLM analyses or API requests), use `Promise.all()` to run them concurrently. This reduces total latency and avoids blocking operations unnecessarily.

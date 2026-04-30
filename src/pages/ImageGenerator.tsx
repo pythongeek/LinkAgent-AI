@@ -148,7 +148,7 @@ export default function ImageGenerator() {
                       download
                       className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
                     >
-                      <Button size="sm" variant="secondary">
+                      <Button size="sm" variant="secondary" aria-label="Download image">
                         <Download className="h-4 w-4" />
                       </Button>
                     </a>

@@ -1,0 +1,3 @@
+## 2024-05-24 - Missing ARIA Labels on Icon-only Buttons
+**Learning:** Icon-only buttons used across pages (like ContentHistory, DashboardLayout, ImageGenerator) lack `aria-label`s, which makes them inaccessible to screen readers. For example, the external link button in ContentHistory, the sidebar toggle and notifications buttons in DashboardLayout, and the download button in ImageGenerator all lack accessible names.
+**Action:** Always add descriptive `aria-label` attributes or `Tooltip`s with an accessible name when rendering buttons that only contain an icon (i.e. where `size="icon"` or similar).

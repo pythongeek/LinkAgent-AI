@@ -61,7 +61,7 @@ export default function ContentHistory() {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="ghost" size="icon">
+                    <Button variant="ghost" size="icon" aria-label="View content external link">
                       <ExternalLink className="h-4 w-4" />
                     </Button>
                   </div>

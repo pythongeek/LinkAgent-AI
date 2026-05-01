@@ -1,0 +1,3 @@
+## 2025-02-28 - Parallelize Independent LLM Calls in Backend Services
+**Learning:** Backend services in this codebase frequently make multiple independent calls to LLMs or external APIs (like Gemini) sequentially. This causes total execution latency to scale linearly with the number of calls, creating a massive bottleneck.
+**Action:** Always identify independent asynchronous operations within service methods and group them using `Promise.all()` to execute them concurrently, drastically reducing overall latency.

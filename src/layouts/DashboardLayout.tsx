@@ -138,6 +138,7 @@ export default function DashboardLayout() {
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Toggle sidebar"
             onClick={() => setSidebarOpen(!sidebarOpen)}
           >
             <Menu className="h-5 w-5" />
@@ -145,7 +146,7 @@ export default function DashboardLayout() {
 
           <div className="flex-1" />
 
-          <Button variant="ghost" size="icon" className="relative">
+          <Button variant="ghost" size="icon" aria-label="Notifications" className="relative">
             <Bell className="h-5 w-5" />
             <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center">
               3

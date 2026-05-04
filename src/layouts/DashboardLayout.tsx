@@ -51,6 +51,7 @@ export default function DashboardLayout() {
     <div className="min-h-screen bg-background">
       {/* Sidebar */}
       <aside
+        id="sidebar"
         className={cn(
           'fixed left-0 top-0 z-40 h-screen transition-transform duration-300 ease-in-out',
           sidebarOpen ? 'translate-x-0 w-64' : '-translate-x-full w-64',
@@ -139,15 +140,18 @@ export default function DashboardLayout() {
             variant="ghost"
             size="icon"
             onClick={() => setSidebarOpen(!sidebarOpen)}
+            aria-label="Toggle sidebar"
+            aria-expanded={sidebarOpen}
+            aria-controls="sidebar"
           >
             <Menu className="h-5 w-5" />
           </Button>
 
           <div className="flex-1" />
 
-          <Button variant="ghost" size="icon" className="relative">
+          <Button variant="ghost" size="icon" className="relative" aria-label="Notifications">
             <Bell className="h-5 w-5" />
-            <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center">
+            <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center" aria-hidden="true">
               3
             </Badge>
           </Button>

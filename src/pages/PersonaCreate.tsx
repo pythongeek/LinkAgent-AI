@@ -168,6 +168,7 @@ export default function PersonaCreate() {
                         type="button"
                         onClick={() => handleRemoveExpertise(expertise)}
                         className="ml-1 hover:text-destructive"
+                        aria-label={`Remove ${expertise} expertise`}
                       >
                         <X className="h-3 w-3" />
                       </button>

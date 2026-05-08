@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
 import { Loader2, Plus, X } from 'lucide-react';
 
@@ -164,13 +165,21 @@ export default function PersonaCreate() {
                   {expertiseNodes.map((expertise) => (
                     <Badge key={expertise} variant="secondary" className="gap-1">
                       {expertise}
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveExpertise(expertise)}
-                        className="ml-1 hover:text-destructive"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveExpertise(expertise)}
+                            className="ml-1 hover:text-destructive"
+                            aria-label={`Remove ${expertise}`}
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Remove expertise</p>
+                        </TooltipContent>
+                      </Tooltip>
                     </Badge>
                   ))}
                 </div>

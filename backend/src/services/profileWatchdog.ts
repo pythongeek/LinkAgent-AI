@@ -67,14 +67,12 @@ export class ProfileWatchdogService {
       return;
     }
 
-    // Check for outdated content
-    await this.checkOutdatedContent(user, latestAudit);
-
-    // Check industry trends
-    await this.checkIndustryTrends(user, latestAudit);
-
-    // Compare with top creators
-    await this.compareWithTopCreators(user, latestAudit);
+    // Execute independent audit tasks concurrently to reduce overall latency
+    await Promise.all([
+      this.checkOutdatedContent(user, latestAudit),
+      this.checkIndustryTrends(user, latestAudit),
+      this.compareWithTopCreators(user, latestAudit)
+    ]);
   }
 
   /**

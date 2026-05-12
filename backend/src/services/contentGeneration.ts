@@ -608,8 +608,9 @@ Return JSON:
     try {
       const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash-exp' });
 
-      const visualStyle = persona?.visualDNA ? 
-        `Style: ${persona.visualDNA.style}, Colors: ${persona.visualDNA.colorScheme}, Aesthetics: ${persona.visualDNA.aesthetics}` : 
+      const visualDNA = persona?.visualDNA as { style?: string; colorScheme?: string; aesthetics?: string } | null | undefined;
+      const visualStyle = visualDNA?.style && visualDNA?.colorScheme && visualDNA?.aesthetics ? 
+        `Style: ${visualDNA.style}, Colors: ${visualDNA.colorScheme}, Aesthetics: ${visualDNA.aesthetics}` : 
         'Style: Professional, clean, modern LinkedIn imagery';
 
       const prompt = `Create 3 image generation prompts for a LinkedIn post about "${topic}"

@@ -497,9 +497,9 @@ export async function scheduleJob(
     status: "pending",
     scheduledFor,
     maxRetries,
-  });
+  }).returning({ id: scheduledJobs.id });
 
-  return Number(result[0].insertId);
+  return result[0].id;
 }
 
 export async function cancelJob(jobId: number, userId: number): Promise<void> {

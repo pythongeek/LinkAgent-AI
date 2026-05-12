@@ -90,9 +90,9 @@ export const postRouter = createRouter({
         scheduledAt: input.scheduledAt ? new Date(input.scheduledAt) : undefined,
         topicId: input.topicId,
         aiModelUsed: input.aiModelUsed,
-      });
+      }).returning({ id: posts.id });
 
-      const postId = Number(result[0].insertId);
+      const postId = result[0].id;
 
       // If scheduled, create a scheduled job
       if (input.status === "scheduled" && input.scheduledAt) {

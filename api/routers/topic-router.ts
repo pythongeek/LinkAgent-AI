@@ -122,9 +122,9 @@ Return a JSON array of ${input.count} topics. Each topic must include:
           expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
           researchQuery: query,
           aiModelUsed: result.sources.length > 0 ? "gemini+grounding" : model,
-        });
+        }).returning({ id: topics.id });
 
-        insertedIds.push(Number(res[0].insertId));
+        insertedIds.push(res[0].id);
       }
 
       return {

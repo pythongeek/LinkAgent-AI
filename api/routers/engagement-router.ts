@@ -241,9 +241,9 @@ Rules:
     status: "pending",
     aiGenerated: true,
     aiModelUsed: model,
-  });
+  }).returning({ id: engagementActions.id });
 
-  const actionId = Number(result[0].insertId);
+  const actionId = result[0].id;
 
   return {
     success: true,

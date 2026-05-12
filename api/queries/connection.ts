@@ -1,5 +1,5 @@
-import { drizzle } from "drizzle-orm/neon-serverless";
-import { Pool } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 import { env } from "../lib/env.js";
 import * as schema from "../db/schema.js";
 import * as relations from "../db/relations.js";
@@ -18,7 +18,16 @@ export function getDb() {
           "DATABASE_URL is not configured. Please set it in your environment variables."
         );
       }
-      poolConnection = new Pool({ connectionString: dbUrl });
+      poolConnection = new Pool({
+        connectionString: dbUrl,
+        ssl: {
+          rejectUnauthorized: false,
+        },
+        // Vercel serverless: keep connections short
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 10000,
+        max: 10,
+      });
     }
     instance = drizzle(poolConnection, { schema: fullSchema });
   }

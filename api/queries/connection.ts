@@ -1,5 +1,5 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { drizzle } from "drizzle-orm/neon-http";
+import { neon } from "@neondatabase/serverless";
 import { env } from "../lib/env.js";
 import * as schema from "../db/schema.js";
 import * as relations from "../db/relations.js";
@@ -7,29 +7,17 @@ import * as relations from "../db/relations.js";
 const fullSchema = { ...schema, ...relations };
 
 let instance: ReturnType<typeof drizzle<typeof fullSchema>>;
-let poolConnection: Pool;
 
 export function getDb() {
   if (!instance) {
-    if (!poolConnection) {
-      const dbUrl = env.databaseUrl;
-      if (!dbUrl) {
-        throw new Error(
-          "DATABASE_URL is not configured. Please set it in your environment variables."
-        );
-      }
-      poolConnection = new Pool({
-        connectionString: dbUrl,
-        ssl: {
-          rejectUnauthorized: false,
-        },
-        // Vercel serverless: keep connections short
-        idleTimeoutMillis: 30000,
-        connectionTimeoutMillis: 10000,
-        max: 10,
-      });
+    const dbUrl = env.databaseUrl;
+    if (!dbUrl) {
+      throw new Error(
+        "DATABASE_URL is not configured. Please set it in your environment variables."
+      );
     }
-    instance = drizzle(poolConnection, { schema: fullSchema });
+    const sql = neon(dbUrl);
+    instance = drizzle(sql, { schema: fullSchema });
   }
   return instance;
 }

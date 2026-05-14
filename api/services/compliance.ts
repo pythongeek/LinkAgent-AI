@@ -40,41 +40,41 @@ export class ComplianceEngine {
       return { allowed: false, reason: "User not found" };
     }
 
-    // Check user-enabled limits
-    const todayPosts = await db
-      .select({ count: count() })
-      .from(posts)
-      .where(
-        and(
-          eq(posts.userId, userId),
-          eq(posts.status, "published"),
-          gte(posts.publishedAt, startOfDay)
-        )
-      );
-
-    const todayLikes = await db
-      .select({ count: count() })
-      .from(engagementActions)
-      .where(
-        and(
-          eq(engagementActions.userId, userId),
-          eq(engagementActions.actionType, "like"),
-          eq(engagementActions.status, "completed"),
-          gte(engagementActions.executedAt, startOfDay)
-        )
-      );
-
-    const todayComments = await db
-      .select({ count: count() })
-      .from(engagementActions)
-      .where(
-        and(
-          eq(engagementActions.userId, userId),
-          eq(engagementActions.actionType, "comment"),
-          eq(engagementActions.status, "completed"),
-          gte(engagementActions.executedAt, startOfDay)
-        )
-      );
+    // Check user-enabled limits concurrently
+    const [todayPosts, todayLikes, todayComments] = await Promise.all([
+      db
+        .select({ count: count() })
+        .from(posts)
+        .where(
+          and(
+            eq(posts.userId, userId),
+            eq(posts.status, "published"),
+            gte(posts.publishedAt, startOfDay)
+          )
+        ),
+      db
+        .select({ count: count() })
+        .from(engagementActions)
+        .where(
+          and(
+            eq(engagementActions.userId, userId),
+            eq(engagementActions.actionType, "like"),
+            eq(engagementActions.status, "completed"),
+            gte(engagementActions.executedAt, startOfDay)
+          )
+        ),
+      db
+        .select({ count: count() })
+        .from(engagementActions)
+        .where(
+          and(
+            eq(engagementActions.userId, userId),
+            eq(engagementActions.actionType, "comment"),
+            eq(engagementActions.status, "completed"),
+            gte(engagementActions.executedAt, startOfDay)
+          )
+        ),
+    ]);
 
     const dailyStats = {
       publishes: todayPosts[0]?.count || 0,

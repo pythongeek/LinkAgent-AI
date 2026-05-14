@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { toast } from 'sonner'
 import {
   CalendarDays,
@@ -136,9 +137,16 @@ export default function ContentCalendar() {
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg">{monthLabel}</CardTitle>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={goToPrevMonth}>
-                <ChevronLeft size={16} />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="outline" size="sm" onClick={goToPrevMonth} aria-label="Previous month">
+                    <ChevronLeft size={16} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Previous month</p>
+                </TooltipContent>
+              </Tooltip>
               <Button
                 variant="outline"
                 size="sm"
@@ -146,9 +154,16 @@ export default function ContentCalendar() {
               >
                 Today
               </Button>
-              <Button variant="outline" size="sm" onClick={goToNextMonth}>
-                <ChevronRight size={16} />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="outline" size="sm" onClick={goToNextMonth} aria-label="Next month">
+                    <ChevronRight size={16} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Next month</p>
+                </TooltipContent>
+              </Tooltip>
             </div>
           </div>
         </CardHeader>

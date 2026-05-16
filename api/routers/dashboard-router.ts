@@ -14,84 +14,83 @@ export const dashboardRouter = createRouter({
       const db = getDb();
       const uid = input.userId;
 
-      // Post counts
-      const postCounts = await db
-        .select({
-          status: posts.status,
-          count: count(),
-        })
-        .from(posts)
-        .where(eq(posts.userId, uid))
-        .groupBy(posts.status);
+      const now = new Date();
+      const weekLater = new Date(now.getTime() + 7 * 86400000);
+
+      // Execute independent queries concurrently
+      const [
+        postCounts,
+        topicCounts,
+        engagementCounts,
+        pendingJobs,
+        upcomingPosts,
+        compliance,
+        publishedPosts
+      ] = await Promise.all([
+        db
+          .select({
+            status: posts.status,
+            count: count(),
+          })
+          .from(posts)
+          .where(eq(posts.userId, uid))
+          .groupBy(posts.status),
+        db
+          .select({
+            status: topics.status,
+            count: count(),
+          })
+          .from(topics)
+          .where(eq(topics.userId, uid))
+          .groupBy(topics.status),
+        db
+          .select({
+            status: engagementActions.status,
+            count: count(),
+          })
+          .from(engagementActions)
+          .where(eq(engagementActions.userId, uid))
+          .groupBy(engagementActions.status),
+        db
+          .select({ count: count() })
+          .from(scheduledJobs)
+          .where(
+            and(
+              eq(scheduledJobs.userId, uid),
+              eq(scheduledJobs.status, "pending")
+            )
+          ),
+        db
+          .select()
+          .from(posts)
+          .where(
+            and(
+              eq(posts.userId, uid),
+              eq(posts.status, "scheduled"),
+              gte(posts.scheduledAt, now),
+              sql`${posts.scheduledAt} <= ${weekLater}`
+            )
+          )
+          .orderBy(posts.scheduledAt)
+          .limit(5),
+        ComplianceEngine.getDailyStats(uid),
+        db
+          .select()
+          .from(posts)
+          .where(and(eq(posts.userId, uid), eq(posts.status, "published")))
+      ]);
 
       const postsByStatus = Object.fromEntries(
         postCounts.map((p) => [p.status, p.count])
       ) as Record<string, number>;
 
-      // Topic counts
-      const topicCounts = await db
-        .select({
-          status: topics.status,
-          count: count(),
-        })
-        .from(topics)
-        .where(eq(topics.userId, uid))
-        .groupBy(topics.status);
-
       const topicsByStatus = Object.fromEntries(
         topicCounts.map((t) => [t.status, t.count])
       ) as Record<string, number>;
 
-      // Engagement counts
-      const engagementCounts = await db
-        .select({
-          status: engagementActions.status,
-          count: count(),
-        })
-        .from(engagementActions)
-        .where(eq(engagementActions.userId, uid))
-        .groupBy(engagementActions.status);
-
       const engagementByStatus = Object.fromEntries(
         engagementCounts.map((e) => [e.status, e.count])
       ) as Record<string, number>;
-
-      // Pending jobs
-      const pendingJobs = await db
-        .select({ count: count() })
-        .from(scheduledJobs)
-        .where(
-          and(
-            eq(scheduledJobs.userId, uid),
-            eq(scheduledJobs.status, "pending")
-          )
-        );
-
-      // Upcoming posts (next 7 days)
-      const now = new Date();
-      const weekLater = new Date(now.getTime() + 7 * 86400000);
-      const upcomingPosts = await db
-        .select()
-        .from(posts)
-        .where(
-          and(
-            eq(posts.userId, uid),
-            eq(posts.status, "scheduled"),
-            gte(posts.scheduledAt, now),
-            sql`${posts.scheduledAt} <= ${weekLater}`
-          )
-        )
-        .orderBy(posts.scheduledAt)
-        .limit(5);
-
-      // Compliance stats
-      const compliance = await ComplianceEngine.getDailyStats(uid);
-
-      // Analytics (published posts)
-      const publishedPosts = await db
-        .select()
-        .from(posts)
-        .where(and(eq(posts.userId, uid), eq(posts.status, "published")));
 
       const totalImpressions = publishedPosts.reduce((s, p) => s + (p.impressions || 0), 0);
       const totalLikes = publishedPosts.reduce((s, p) => s + (p.likes || 0), 0);
@@ -141,20 +140,21 @@ export const dashboardRouter = createRouter({
     .query(async ({ input }) => {
       const db = getDb();
 
-      // Get recent posts, topics, and engagement actions
-      const recentPosts = await db
-        .select()
-        .from(posts)
-        .where(eq(posts.userId, input.userId))
-        .orderBy(desc(posts.createdAt))
-        .limit(input.limit);
-
-      const recentEngagement = await db
-        .select()
-        .from(engagementActions)
-        .where(eq(engagementActions.userId, input.userId))
-        .orderBy(desc(engagementActions.createdAt))
-        .limit(input.limit);
+      // Get recent posts and engagement actions concurrently
+      const [recentPosts, recentEngagement] = await Promise.all([
+        db
+          .select()
+          .from(posts)
+          .where(eq(posts.userId, input.userId))
+          .orderBy(desc(posts.createdAt))
+          .limit(input.limit),
+        db
+          .select()
+          .from(engagementActions)
+          .where(eq(engagementActions.userId, input.userId))
+          .orderBy(desc(engagementActions.createdAt))
+          .limit(input.limit)
+      ]);
 
       // Merge and sort
       const activities = [

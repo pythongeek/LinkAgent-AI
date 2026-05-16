@@ -13,6 +13,7 @@ import { Switch } from '@/components/ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
 import { toast } from 'sonner'
 import {
   FileText,
@@ -252,13 +253,19 @@ export default function ContentStudio() {
                         }}
                       />
                       {i >= 2 && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setPollOptions(pollOptions.filter((_, j) => j !== i))}
-                        >
-                          <X size={14} />
-                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setPollOptions(pollOptions.filter((_, j) => j !== i))}
+                              aria-label="Remove option"
+                            >
+                              <X size={14} />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Remove option</TooltipContent>
+                        </Tooltip>
                       )}
                     </div>
                   ))}

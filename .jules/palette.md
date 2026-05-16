@@ -1,0 +1,3 @@
+## 2024-05-16 - Add Tooltips & Accessible Labels to Icon-Only Buttons
+**Learning:** Icon-only buttons used for navigation (prev/next month) in ContentCalendar and option removal in ContentStudio lack accessible names, making them inaccessible to screen readers and potentially confusing to visually impaired users.
+**Action:** Always provide `aria-label`s on icon-only `<Button>`s. Wrap them in Tooltip elements to give sighted users helpful context. In this repository, Shadcn `Tooltip` automatically wraps itself in `TooltipProvider`, so there is no need to add a global provider. When wrapping a `Button` with `TooltipTrigger`, ensure the trigger uses `asChild`.
